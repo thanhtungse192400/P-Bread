@@ -7,9 +7,9 @@ Tài liệu này tổng hợp đầy đủ yêu cầu cơ bản, kiến trúc h�
 ## 1. Tổng quan & Phạm vi Dự án
 
 - **Mục tiêu:** Quản lý tập trung toàn bộ hoạt động bán hàng tại quầy và trên app giao đồ ăn cho **1 quán bánh mì**, kiểm soát chặt chẽ **dòng tiền 3 quỹ**, **số lượng hàng hóa/nguyên liệu nhập-bán**, và tự động xác nhận chuyển khoản qua **VietQR động**.
-- **Đối tượng sử dụng:**
-  - **Chủ quán (`OWNER`):** Toàn quyền quản trị danh mục, sản phẩm, kênh bán, nhân viên, đối soát ví app và xem báo cáo doanh thu/lợi nhuận.
-  - **Nhân viên (`STAFF` - 1 đến 2 người):** Tạo đơn nhanh tại quầy/app, sinh QR thanh toán, xem lịch sử biên lai, ghi nhận thu/chi cơ bản và cập nhật số lượng nhập/bán trong ngày.
+- **Đối tượng sử dụng & Role (`ADMIN` / `USER`):**
+  - **`ADMIN`:** Người vận hành web quản trị (toàn quyền quản trị danh mục, sản phẩm, kênh bán, tạo đơn, xem báo cáo doanh thu/lợi nhuận).
+  - **`USER`:** Vai trò ghi nhận người chuyển khoản trong thanh toán (`payer_role` trên `payment_attempts`) và sẵn sàng mở rộng thêm role mới qua JWT sau này.
 - **Phạm vi v1 (MVP - Tối giản tại quầy):**
   - Lưu biên lai điện tử & hiển thị trạng thái thanh toán trên web.
   - Chưa làm ở v1: Loa đọc giọng nói (TTS), in máy in nhiệt, chốt ca kiểm đếm két cuối ca, app Android riêng đọc thông báo.
@@ -21,10 +21,9 @@ Tài liệu này tổng hợp đầy đủ yêu cầu cơ bản, kiến trúc h�
 ### 2.1. Yêu cầu Chức năng (Functional Requirements)
 
 #### Module 1: Xác thực & Phân quyền (Auth & RBAC)
-- **FR-01:** Đăng nhập bằng tài khoản/mật khẩu (JWT Access Token + Refresh Token).
-- **FR-02:** Phân quyền rõ ràng giữa `OWNER` và `STAFF`:
-  - `STAFF` không được xóa/sửa giao dịch thu/chi cũ đã chốt, không xem báo cáo lợi nhuận ròng tổng hợp, không quản lý tài khoản nhân viên hoặc tỷ lệ chiết khấu kênh bán.
-- **FR-03:** `OWNER` tạo, khóa/mở khóa và đặt lại mật khẩu cho tài khoản `STAFF`.
+- **FR-01:** Đăng ký (`/register`), đăng nhập (`/login`) dùng **1 loại JWT Access Token duy nhất** (không làm Refresh Token), quản lý danh tính qua `SecurityContextHolder`.
+- **FR-02:** Phân quyền rõ ràng giữa `ADMIN` và `USER` (thiết kế JWT sẵn sàng mở thêm role mới).
+- **FR-03:** `ADMIN` có thể tạo thêm tài khoản `ADMIN` / `USER` qua `POST /api/v1/auth/users`.
 
 #### Module 2: Danh mục & Sản phẩm / Nguyên liệu (CRUD + Số lượng)
 - **FR-04:** CRUD **Danh mục** phân biệt 3 nhóm:

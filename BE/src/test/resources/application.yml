@@ -1,0 +1,21 @@
+spring:
+  datasource:
+    url: jdbc:h2:mem:pbread_test;MODE=PostgreSQL;DB_CLOSE_DELAY=-1
+    username: sa
+    password:
+    driver-class-name: org.h2.Driver
+  jpa:
+    open-in-view: false
+    hibernate:
+      ddl-auto: create-drop
+  flyway:
+    enabled: false
+
+app:
+  jwt:
+    secret: dGVzdC1vbmx5LXNlY3JldC1rZXktZm9yLXAtYnJlYWQtdW5pdC10ZXN0cy0zMmJ5dGVz
+    access-expiration-ms: 3600000
+  bootstrap:
+    admin-username: admin
+    admin-password: Admin@123456
+    admin-full-name: Test Admin

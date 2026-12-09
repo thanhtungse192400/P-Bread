@@ -181,9 +181,13 @@ AI bắt buộc tự rà soát trước khi kết thúc mỗi lần viết code:
 4. **Dùng Lombok `@Data` trên `@Entity`:** Phá hỏng `equals`/`hashCode` với Hibernate proxy và kéo Lazy relations khi gọi `toString()`. Dùng `@Getter`, `@Setter`, `@NoArgsConstructor`, `@AllArgsConstructor`, `@Builder`.
 5. **Lỗi N+1 Query:** Dùng `@EntityGraph` hoặc `JOIN FETCH`; đặt `FetchType.LAZY` mặc định cho `@ManyToOne` / `@OneToOne`.
 6. **Lỗi `@Transactional` Self-Invocation:** Gọi `this.methodWithTx()` trong cùng `ServiceImpl` khiến Spring Proxy bỏ qua transaction.
-7. **Thiếu Idempotency & Race Condition (Webhook ngân hàng, Số dư quỹ, Tồn kho):** Phải có `UNIQUE` constraint trên `external_ref_id`, kiểm tra idempotency trong transaction, và dùng `@Lock(LockModeType.PESSIMISTIC_WRITE)` hoặc `@Version` khi cập nhật số dư quỹ (`funds.balance`) và tồn kho (`products.stock_qty`).
+7. **Thiếu Idempotency, Race Condition & Deadlock (Thanh toán QR, Webhook, Số dư quỹ, Tồn kho):**
+   - Toàn bộ PK dùng **UUIDv7** (sinh bằng `uuid-creator` ở Java / `generate_uuidv7()` ở PG16), tuyệt đối không dùng `SERIAL`/`AUTO_INCREMENT` hay `UUIDv4`.
+   - Mọi request khởi tạo thanh toán bắt buộc có **`Idempotency-Key` (`UUID`)** (`UNIQUE` trong `payment_attempts`) và phiên `BANK_QR` có `expires_at = created_at + 5 minutes` (FE đếm ngược theo `remaining_seconds` từ server, không trừ trực tiếp theo giờ client).
+   - **Thứ tự khóa chống Deadlock (Lock Ordering bắt buộc):** Khi dùng `@Lock(LockModeType.PESSIMISTIC_WRITE)` (`SELECT ... FOR UPDATE`), luôn khóa đúng thứ tự cố định: `orders` -> `payment_attempts` -> `products` (`ORDER BY id ASC`) -> `funds` (`ORDER BY id ASC`), kèm `lock_timeout = 5s`.
+   - **Sổ cái bất biến & Xử lý rớt mạng/chuyển 2 lần:** Không sửa đè hay xóa cứng bút toán `ledger_transactions` đã gắn đơn/ngân hàng (dùng `REFUND_REVERSAL`). Webhook về muộn sau 5 phút phải tự đối soát `payment_attempts` qua `payment_reference`; nếu đơn đã `PAID` trước đó (khách chuyển 2 lần) thì **không cộng doanh thu lần 2**, ghi log `DUPLICATE_PAYMENT_FOR_ORDER` để hoàn tiền.
 8. **Nhầm `javax.*` (Spring Boot 2) với `jakarta.*` (Spring Boot 3):** Chỉ dùng `jakarta.*`, không dùng API đã xóa ở Spring Security 6 (`WebSecurityConfigurerAdapter`, `antMatchers`).
-9. **Sửa file Flyway Migration đã chạy:** Luôn tạo file version mới tăng dần (`V2__...`, `V3__...`); cấu hình `spring.jpa.hibernate.ddl-auto=validate`.
+9. **Sửa tay DB hoặc sửa file Flyway Migration đã chạy:** DB PostgreSQL chạy 100% qua **Docker Compose + Flyway** (`spring.jpa.hibernate.ddl-auto=validate`, `spring.flyway.clean-disabled=true`). Mọi thay đổi schema phải tạo file migration mới tăng dần (`V2__...`, `V3__...`); tuyệt đối không sửa tay trực tiếp bảng/cột trong DB.
 10. **Nuốt Exception:** Không viết `catch (Exception e) { return null; }`; ném custom `AppException` cho `GlobalExceptionHandler`.
 11. **Lệch múi giờ (Timezone Drift):** Lưu DB bằng `TIMESTAMPTZ` (`Instant` / `OffsetDateTime`), quy đổi tường minh về `Asia/Ho_Chi_Minh` (`UTC+7`) khi tổng hợp báo cáo ngày/tháng.
 12. **Hardcode Secret / Password / API Key:** Luôn dùng biến môi trường + file `.env.example` (không commit `.env`).

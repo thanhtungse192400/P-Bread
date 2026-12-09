@@ -1,9 +1,9 @@
 # OS & Editor
 .DS_Store
 Thumbs.db
-.idea/
-*.iml
-.vscode/
+**/.idea/
+**/*.iml
+**/.vscode/
 *.swp
 
 # Environment & Secrets
