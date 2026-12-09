@@ -1,0 +1,27 @@
+# OS & Editor
+.DS_Store
+Thumbs.db
+.idea/
+*.iml
+.vscode/
+*.swp
+
+# Environment & Secrets
+.env
+.env.*
+!.env.example
+
+# Frontend (FE)
+FE/node_modules/
+FE/dist/
+FE/build/
+FE/.vercel/
+FE/coverage/
+
+# Backend (BE)
+BE/target/
+BE/build/
+BE/.gradle/
+BE/*.log
+*.jar
+*.war
