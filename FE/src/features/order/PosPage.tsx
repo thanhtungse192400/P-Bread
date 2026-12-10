@@ -24,6 +24,7 @@ export function PosPage() {
   const [paymentType, setPaymentType] = useState<PaymentType>('CASH');
   const [externalOrderCode, setExternalOrderCode] = useState('');
   const [note, setNote] = useState('');
+  const [cashReceived, setCashReceived] = useState('');
   const [cart, setCart] = useState<CartLine[]>([]);
   // Stable Idempotency-Key per checkout draft: prevents duplicate charge/order on double-click or network retry!
   const [draftIdempotencyKey, setDraftIdempotencyKey] = useState<string>(() => crypto.randomUUID());
@@ -41,6 +42,7 @@ export function PosPage() {
   const handleSelectChannel = (channel: SalesChannelDto) => {
     setSelectedChannelId(channel.id);
     setPaymentType(channel.defaultPaymentType);
+    setCashReceived('');
     setDraftIdempotencyKey(crypto.randomUUID());
     setBanner(null);
   };
@@ -74,9 +76,15 @@ export function PosPage() {
   const commissionFee = Math.round((grossAmount * commissionRate) / 100);
   const netAmount = grossAmount - commissionFee;
 
+  const isCashCounter = paymentType === 'CASH';
+  const hasCashInput = isCashCounter && cashReceived.trim() !== '';
+  const cashReceivedNum = hasCashInput ? Math.max(0, Number(cashReceived) || 0) : 0;
+  const cashChange = cashReceivedNum - netAmount;
+  const cashShort = hasCashInput && cart.length > 0 && cashChange < 0;
+
   const handleCheckout = (e: React.FormEvent) => {
     e.preventDefault();
-    if (!activeChannel || cart.length === 0) return;
+    if (!activeChannel || cart.length === 0 || cashShort) return;
     setBanner(null);
 
     createOrderMut.mutate(
@@ -95,9 +103,11 @@ export function PosPage() {
       },
       {
         onSuccess: (order) => {
+          const paidChange = isCashCounter && hasCashInput && cashChange > 0 ? cashChange : 0;
           setCart([]);
           setExternalOrderCode('');
           setNote('');
+          setCashReceived('');
           setDraftIdempotencyKey(crypto.randomUUID());
 
           if (
@@ -109,7 +119,10 @@ export function PosPage() {
           } else {
             setBanner({
               type: 'ok',
-              text: `Đã chốt đơn ${order.orderCode} (${order.channelName}) · Thực nhận ${formatVnd(order.netAmount)}`,
+              text:
+                paidChange > 0
+                  ? `Đã chốt đơn ${order.orderCode} (${order.channelName}) · Thực nhận ${formatVnd(order.netAmount)} · Tiền thừa trả khách: ${formatVnd(paidChange)}`
+                  : `Đã chốt đơn ${order.orderCode} (${order.channelName}) · Thực nhận ${formatVnd(order.netAmount)}`,
             });
           }
         },
@@ -211,6 +224,7 @@ export function PosPage() {
                 type="button"
                 onClick={() => {
                   setCart([]);
+                  setCashReceived('');
                   setDraftIdempotencyKey(crypto.randomUUID());
                 }}
                 className="pos-clear-btn"
@@ -348,9 +362,72 @@ export function PosPage() {
             </div>
           </div>
 
+          {isCashCounter && cart.length > 0 && (
+            <div className="pos-cash-box">
+              <div className="pos-cash-head">
+                <label htmlFor="pos-cash-received" className="pos-cash-label">
+                  Tiền khách đưa (₫)
+                </label>
+                {cashReceived !== '' && (
+                  <button
+                    type="button"
+                    onClick={() => setCashReceived('')}
+                    className="pos-cash-clear"
+                  >
+                    Xóa
+                  </button>
+                )}
+              </div>
+
+              <input
+                id="pos-cash-received"
+                type="number"
+                min={0}
+                step={1000}
+                value={cashReceived}
+                onChange={(e) => setCashReceived(e.target.value)}
+                placeholder={`VD: 50000 hoặc 100000 (đơn ${formatVnd(netAmount)})`}
+                className="pos-cash-input tabular-nums"
+              />
+
+              <div className="pos-cash-pills">
+                <button
+                  type="button"
+                  onClick={() => setCashReceived(String(netAmount))}
+                  className="pos-cash-pill"
+                >
+                  Đủ
+                </button>
+                {[50000, 100000, 200000, 500000].map((val) => (
+                  <button
+                    key={val}
+                    type="button"
+                    onClick={() => setCashReceived(String(val))}
+                    className="pos-cash-pill tabular-nums"
+                  >
+                    {val / 1000}k
+                  </button>
+                ))}
+              </div>
+
+              {hasCashInput && (
+                <div
+                  className={`pos-cash-change ${
+                    cashShort ? 'pos-cash-change--short' : 'pos-cash-change--ok'
+                  }`}
+                >
+                  <span>{cashShort ? 'Khách đưa thiếu' : 'Tiền thừa trả khách'}</span>
+                  <span className="pos-cash-change-val tabular-nums">
+                    {formatVnd(Math.abs(cashChange))}
+                  </span>
+                </div>
+              )}
+            </div>
+          )}
+
           <button
             type="submit"
-            disabled={cart.length === 0 || createOrderMut.isPending}
+            disabled={cart.length === 0 || cashShort || createOrderMut.isPending}
             className="pos-submit-btn"
           >
             {createOrderMut.isPending
