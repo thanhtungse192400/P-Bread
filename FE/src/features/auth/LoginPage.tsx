@@ -74,7 +74,7 @@ export function LoginPage() {
                 autoComplete="username"
                 {...register('username')}
                 className="login-input"
-                placeholder="Nhập username trong .env"
+                placeholder="Nhập Tên User"
               />
             </div>
             {errors.username && (

@@ -128,7 +128,7 @@ export function LedgerPage() {
             onClick={() => setView('WEBHOOKS')}
             className={`ledger-tab-btn ${view === 'WEBHOOKS' ? 'ledger-tab-btn--active' : ''}`}
           >
-            Lịch Sử Thanh Toán Chuyển Khoản
+            Lịch Sử Thanh Toán Chuyển Khoản Nếu Rớt Mạng
           </button>
         </div>
       </div>
