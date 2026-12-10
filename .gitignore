@@ -26,3 +26,7 @@ BE/.gradle/
 BE/*.log
 *.jar
 *.war
+
+# Internal docs & Markdown files (kept local only)
+*.md
+docs/
