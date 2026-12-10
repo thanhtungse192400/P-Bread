@@ -1,0 +1,366 @@
+.payos-backdrop {
+  position: fixed;
+  inset: 0;
+  background-color: rgba(0, 0, 0, 0.6);
+  z-index: 50;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 1rem;
+}
+
+.payos-modal {
+  background-color: var(--white);
+  border-radius: 1rem;
+  max-width: 28rem;
+  width: 100%;
+  padding: 1.5rem;
+  box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.25);
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+}
+
+.payos-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 0.5rem;
+}
+
+.payos-title-wrap {
+  min-width: 0;
+}
+
+.payos-title {
+  font-size: 1rem;
+  font-weight: 700;
+  color: var(--stone-900);
+  line-height: 1.375;
+}
+
+.payos-ref {
+  font-size: 0.75rem;
+  color: var(--stone-500);
+  font-family: var(--font-mono);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.payos-header-actions {
+  display: flex;
+  align-items: center;
+  gap: 0.375rem;
+  flex-shrink: 0;
+}
+
+.payos-screen-btn {
+  min-height: 40px;
+  padding: 0 0.75rem;
+  border-radius: 0.75rem;
+  border: none;
+  background-color: var(--amber-100);
+  color: var(--amber-900);
+  font-size: 0.75rem;
+  font-weight: 700;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.375rem;
+  white-space: nowrap;
+}
+
+.payos-screen-btn:hover {
+  background-color: var(--amber-200);
+}
+
+.payos-close-btn {
+  width: 2.5rem;
+  height: 2.5rem;
+  border-radius: 0.75rem;
+  border: none;
+  background-color: transparent;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--stone-500);
+}
+
+.payos-close-btn:hover {
+  background-color: var(--stone-100);
+}
+
+.payos-amount-box {
+  border-radius: 0.75rem;
+  background-color: var(--amber-50);
+  border: 1px solid var(--amber-200);
+  padding: 0.75rem 1rem;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.payos-amount-label {
+  font-size: 0.875rem;
+  color: var(--amber-900);
+  font-weight: 500;
+}
+
+.payos-amount-value {
+  font-size: 1.25rem;
+  font-weight: 700;
+  color: var(--amber-900);
+}
+
+.payos-error {
+  border-radius: 0.75rem;
+  background-color: var(--red-50);
+  border: 1px solid var(--red-200);
+  padding: 0.625rem 0.875rem;
+  font-size: 0.75rem;
+  color: var(--red-700);
+}
+
+.payos-paid-box {
+  padding: 1.5rem 1rem;
+  text-align: center;
+  background-color: var(--emerald-50);
+  border-radius: 1rem;
+  border: 1px solid var(--emerald-200);
+  display: flex;
+  flex-direction: column;
+  gap: 0.625rem;
+}
+
+.payos-paid-icon {
+  width: 3.5rem;
+  height: 3.5rem;
+  color: var(--emerald-600);
+  margin: 0 auto;
+}
+
+.payos-paid-title {
+  font-size: 1.125rem;
+  font-weight: 700;
+  color: var(--emerald-900);
+}
+
+.payos-paid-amount {
+  font-size: 0.875rem;
+  color: var(--emerald-800);
+}
+
+.payos-paid-payer {
+  font-size: 0.75rem;
+  color: var(--emerald-700);
+}
+
+.payos-paid-done {
+  margin-top: 0.5rem;
+  width: 100%;
+  min-height: 44px;
+  border-radius: 0.75rem;
+  border: none;
+  background-color: var(--emerald-600);
+  color: var(--white);
+  font-weight: 600;
+  font-size: 0.875rem;
+}
+
+.payos-paid-done:hover {
+  background-color: var(--emerald-700);
+}
+
+.payos-expired-box {
+  padding: 1.5rem 1rem;
+  text-align: center;
+  background-color: var(--stone-100);
+  border-radius: 1rem;
+  border: 1px solid var(--stone-300);
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
+.payos-expired-icon {
+  width: 3rem;
+  height: 3rem;
+  color: var(--amber-600);
+  margin: 0 auto;
+}
+
+.payos-expired-title {
+  font-weight: 700;
+  color: var(--stone-900);
+}
+
+.payos-expired-desc {
+  font-size: 0.75rem;
+  color: var(--stone-600);
+}
+
+.payos-expired-actions {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  padding-top: 0.25rem;
+}
+
+.payos-body {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+}
+
+.payos-timer-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 0.875rem;
+  padding: 0 0.25rem;
+}
+
+.payos-timer-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.375rem;
+  color: var(--stone-600);
+}
+
+.payos-timer-value {
+  font-weight: 700;
+  font-size: 1rem;
+  color: var(--stone-900);
+}
+
+.payos-timer-value--urgent {
+  color: var(--red-600);
+}
+
+.payos-qr-frame {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 1.25rem;
+  border-radius: 1rem;
+  border: 2px dashed var(--stone-300);
+  background-color: var(--white);
+}
+
+.payos-qr-empty {
+  font-size: 0.75rem;
+  color: var(--stone-500);
+  padding: 2.5rem 0;
+}
+
+.payos-paylink {
+  margin-top: 0.75rem;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.375rem;
+  font-size: 0.75rem;
+  font-weight: 500;
+  color: var(--amber-700);
+}
+
+.payos-paylink:hover {
+  text-decoration: underline;
+}
+
+.payos-actions-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 0.625rem;
+}
+
+@media (max-width: 480px) {
+  .payos-modal {
+    padding: 1rem;
+  }
+
+  .payos-header {
+    flex-wrap: wrap;
+  }
+
+  .payos-amount-value {
+    font-size: 1.125rem;
+  }
+
+  .payos-qr-frame svg {
+    max-width: 100%;
+    height: auto;
+  }
+}
+
+@media (min-width: 640px) {
+  .payos-actions-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+.payos-btn-secondary {
+  min-height: 44px;
+  padding: 0 0.75rem;
+  border-radius: 0.75rem;
+  border: 1px solid var(--stone-300);
+  background-color: var(--white);
+  font-size: 0.75rem;
+  font-weight: 600;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.375rem;
+}
+
+.payos-btn-secondary:hover:not(:disabled) {
+  background-color: var(--stone-50);
+}
+
+.payos-btn-primary {
+  width: 100%;
+  min-height: 44px;
+  border-radius: 0.75rem;
+  border: none;
+  background-color: var(--amber-600);
+  color: var(--white);
+  font-size: 0.875rem;
+  font-weight: 600;
+}
+
+.payos-btn-primary:hover:not(:disabled) {
+  background-color: var(--amber-700);
+}
+
+.payos-btn-primary:disabled {
+  opacity: 0.5;
+}
+
+.payos-btn-dark {
+  min-height: 44px;
+  padding: 0 0.75rem;
+  border-radius: 0.75rem;
+  border: none;
+  background-color: var(--stone-900);
+  color: var(--white);
+  font-size: 0.75rem;
+  font-weight: 600;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.375rem;
+}
+
+.payos-btn-dark:hover:not(:disabled) {
+  background-color: var(--stone-800);
+}
+
+.payos-btn-dark:disabled {
+  opacity: 0.5;
+}
+
+.payos-icon-sm {
+  width: 1rem;
+  height: 1rem;
+  flex-shrink: 0;
+}

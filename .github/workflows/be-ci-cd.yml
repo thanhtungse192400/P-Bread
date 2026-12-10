@@ -1,0 +1,47 @@
+name: Backend CI & Docker Build (BE)
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'BE/**'
+      - '.github/workflows/be-ci-cd.yml'
+  pull_request:
+    branches: [main]
+    paths:
+      - 'BE/**'
+      - '.github/workflows/be-ci-cd.yml'
+
+jobs:
+  test-and-docker-build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Java 21 (Temurin)
+        uses: actions/setup-java@v4
+        with:
+          distribution: 'temurin'
+          java-version: '21'
+          cache: 'maven'
+          cache-dependency-path: BE/pom.xml
+
+      - name: Run Maven Unit & Integration Tests
+        working-directory: BE
+        run: |
+          chmod +x mvnw
+          ./mvnw -B test
+
+      - name: Set up Docker Buildx
+        uses: docker/setup-buildx-action@v3
+
+      - name: Verify Multi-stage Docker Image Build
+        uses: docker/build-push-action@v6
+        with:
+          context: ./BE
+          file: ./BE/Dockerfile
+          push: false
+          tags: p-bread-backend:ci
+          cache-from: type=gha
+          cache-to: type=gha,mode=max

@@ -13,7 +13,7 @@ Mỗi Path là một chặng hoàn chỉnh từ Database/Repository -> Validatio
 
 ---
 
-## Path 2: Danh mục, Sản phẩm/Nguyên liệu & Kênh bán (Catalog & Sales Channels)
+## Path 2: Danh mục, Sản phẩm/Nguyên liệu & Kênh bán (Catalog & Sales Channels) — [DONE]
 - **Phạm vi:**
   - Module `catalog`: CRUD `Category` (`MENU_ITEM`, `INGREDIENT`, `EXPENSE_CATEGORY`, `INCOME_CATEGORY`) và `Product` (đủ trường `unit`, `sell_price`, `cost_price`, `imported_qty`, `stock_qty`, `sold_qty`, `low_stock_threshold`, điều chỉnh tồn kho thủ công + ghi `InventoryMovement`).
   - Module `channel`: CRUD `SalesChannel` (`DIRECT`, `SHOPEEFOOD`, `GRABFOOD`... kèm `% chiết khấu`, `default_payment_type`); khi tạo kênh app mới có `APP_WALLET` thì tự khởi tạo ví tương ứng trong bảng `funds`.
@@ -22,7 +22,7 @@ Mỗi Path là một chặng hoàn chỉnh từ Database/Repository -> Validatio
 
 ---
 
-## Path 3: Sổ Thu/Chi CRUD, 3 Quỹ Dòng tiền & Nhập Nguyên liệu (Funds & Ledger)
+## Path 3: Sổ Thu/Chi CRUD, 3 Quỹ Dòng tiền & Nhập Nguyên liệu (Funds & Ledger) — [DONE]
 - **Phạm vi:**
   - Module `ledger`: Xem số dư 3 quỹ (`CASH`, `BANK`, `APP_WALLET`), CRUD phiếu Thu (`INCOME`) / Chi (`EXPENSE`) bất biến có lưu `balance_after`.
   - Liên kết phiếu **Chi nhập nguyên liệu** -> tự động cộng `imported_qty` & `stock_qty` trên `products` và ghi `inventory_movements` (`IMPORT`) dưới Pessimistic Lock.
@@ -31,7 +31,7 @@ Mỗi Path là một chặng hoàn chỉnh từ Database/Repository -> Validatio
 
 ---
 
-## Path 4: Đơn hàng, Biên lai, Idempotency & VietQR Timeout 5 phút (Orders & Payments)
+## Path 4: Đơn hàng, Biên lai, Idempotency & VietQR Timeout 5 phút (Orders & Payments) — [DONE]
 - **Phạm vi:**
   - Module `order` & `payment`: Tạo đơn tại quầy + Phiếu tạo nhanh đơn nổ Shopee/Grab theo cấu hình kênh bán; tự tính `commission_fee` & `net_amount` (`RoundingMode.HALF_UP`).
   - Khởi tạo `PaymentAttempt` bắt buộc header `Idempotency-Key` (`UUID`), chống bấm thanh toán 2 lần, tối đa 1 phiên đang chờ cho mỗi đơn.
@@ -42,7 +42,7 @@ Mỗi Path là một chặng hoàn chỉnh từ Database/Repository -> Validatio
 
 ---
 
-## Path 5: Webhook Ngân hàng, Xử lý Rớt mạng/Chuyển đúp & Dashboard Báo cáo
+## Path 5: Webhook Ngân hàng, Xử lý Rớt mạng/Chuyển đúp & Dashboard Báo cáo — [DONE]
 - **Phạm vi:**
   - Module `webhook`: `POST /api/v1/webhooks/bank` (xác thực API Key SePay/Casso), ghi `bank_webhook_logs`, khớp `payment_reference`:
     - Đơn `PENDING` hoặc `EXPIRED` (Webhook về muộn sau khi rớt mạng) -> Chốt `PAID` (`PROCESSED` / `LATE_PROCESSED`), cộng quỹ `BANK`.
@@ -53,7 +53,7 @@ Mỗi Path là một chặng hoàn chỉnh từ Database/Repository -> Validatio
 
 ---
 
-## Path 6: Frontend Web Quản trị (`FE/` — React + TypeScript + UI/UX Pro Max)
+## Path 6: Frontend Web Quản trị (`FE/` — React + TypeScript + UI/UX Pro Max) — [DONE]
 - **Phạm vi:**
   - Khởi tạo `FE/` (Vite + React + TypeScript strict + TailwindCSS + TanStack Query + React Hook Form + Zod).
   - Giao diện Mobile-first tại quầy: Đăng nhập JWT, Màn hình tạo đơn nhanh tại quầy & Phiếu nổ đơn Shopee/Grab, Popup VietQR có đồng hồ đếm ngược 5:00 tự nhảy trạng thái `PAID`, Quản lý Món & Nguyên liệu, Sổ Thu/Chi & 3 Quỹ, Lịch sử Biên lai, Dashboard Lợi nhuận.
@@ -61,7 +61,7 @@ Mỗi Path là một chặng hoàn chỉnh từ Database/Repository -> Validatio
 
 ---
 
-## Path 7: CI/CD GitHub Actions & Sẵn sàng Deploy
+## Path 7: CI/CD GitHub Actions & Sẵn sàng Deploy — [DONE]
 - **Phạm vi:**
   - `.github/workflows/fe-ci.yml` (working-directory `FE`) & `.github/workflows/be-ci-cd.yml` (working-directory `BE`, Maven test + Docker multi-stage build).
   - Cấu hình `vercel.json` cho `FE/` và tài liệu hướng dẫn vận hành Docker/Production trong `README.md`.

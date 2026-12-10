@@ -1,0 +1,17 @@
+# =====================================================================
+# Profile: local — reads DB_URL_LOCAL and LOCAL_SERVER_PORT strictly from .env
+# =====================================================================
+server:
+  port: ${LOCAL_SERVER_PORT}
+
+spring:
+  datasource:
+    url: ${DB_URL_LOCAL}
+    username: ${POSTGRES_USER}
+    password: ${POSTGRES_PASSWORD}
+    driver-class-name: org.postgresql.Driver
+
+logging:
+  level:
+    root: INFO
+    com.pbread: DEBUG

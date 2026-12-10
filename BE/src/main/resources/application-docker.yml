@@ -1,0 +1,17 @@
+# =====================================================================
+# Profile: docker — reads DB_URL_DOCKER and DOCKER_CONTAINER_PORT strictly from .env
+# =====================================================================
+server:
+  port: ${DOCKER_CONTAINER_PORT}
+
+spring:
+  datasource:
+    url: ${DB_URL_DOCKER}
+    username: ${POSTGRES_USER}
+    password: ${POSTGRES_PASSWORD}
+    driver-class-name: org.postgresql.Driver
+
+logging:
+  level:
+    root: INFO
+    com.pbread: INFO

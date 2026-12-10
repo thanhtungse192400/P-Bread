@@ -11,6 +11,7 @@ import org.springframework.boot.ApplicationRunner;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Component;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.util.StringUtils;
 
 @Slf4j
 @Component
@@ -20,19 +21,24 @@ public class AdminBootstrapInitializer implements ApplicationRunner {
     private final UserRepository userRepository;
     private final PasswordEncoder passwordEncoder;
 
-    @Value("${app.bootstrap.admin-username:admin}")
+    @Value("${app.bootstrap.admin-username:}")
     private String adminUsername;
 
-    @Value("${app.bootstrap.admin-password:Admin@123456}")
+    @Value("${app.bootstrap.admin-password:}")
     private String adminPassword;
 
-    @Value("${app.bootstrap.admin-full-name:P-Bread Admin}")
+    @Value("${app.bootstrap.admin-full-name:Administrator}")
     private String adminFullName;
 
     @Override
     @Transactional(rollbackFor = Exception.class)
     public void run(ApplicationArguments args) {
         if (userRepository.existsByRole(UserRole.ADMIN)) {
+            return;
+        }
+
+        if (!StringUtils.hasText(adminUsername) || !StringUtils.hasText(adminPassword)) {
+            log.warn("No ADMIN exists and APP_BOOTSTRAP_ADMIN_USERNAME / APP_BOOTSTRAP_ADMIN_PASSWORD are not set in .env; skipping bootstrap.");
             return;
         }
 
@@ -45,6 +51,6 @@ public class AdminBootstrapInitializer implements ApplicationRunner {
                 .build();
 
         userRepository.save(admin);
-        log.info("Bootstrapped initial ADMIN account: {}", admin.getUsername());
+        log.info("Bootstrapped initial ADMIN account from environment configuration.");
     }
 }

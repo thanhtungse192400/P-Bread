@@ -15,7 +15,14 @@ app:
   jwt:
     secret: dGVzdC1vbmx5LXNlY3JldC1rZXktZm9yLXAtYnJlYWQtdW5pdC10ZXN0cy0zMmJ5dGVz
     access-expiration-ms: 3600000
+  cors:
+    allowed-origins: http://test.invalid
   bootstrap:
     admin-username: admin
     admin-password: Admin@123456
     admin-full-name: Test Admin
+  payos:
+    return-url: http://test.invalid/success
+    cancel-url: http://test.invalid/cancel
+    qr-ttl-seconds: 300
+    expiry-sweep-ms: 30000
