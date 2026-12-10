@@ -1,0 +1,17 @@
+# =====================================================================
+# Profile: render — Production deployment on Render + Render Postgres
+# =====================================================================
+server:
+  port: ${PORT:10000}
+
+spring:
+  datasource:
+    url: jdbc:postgresql://${PGHOST}:${PGPORT:5432}/${PGDATABASE}
+    username: ${PGUSER}
+    password: ${PGPASSWORD}
+    driver-class-name: org.postgresql.Driver
+
+logging:
+  level:
+    root: INFO
+    com.pbread: INFO
